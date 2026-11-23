@@ -13,7 +13,6 @@ alias dockspacer="defaults write com.apple.dock persistent-apps -array-add '{til
 alias brewup="brew update && brew upgrade && brew cleanup"
 
 # PHP
-alias pu="herd php ./vendor/bin/phpunit"
 alias pest="herd php ./vendor/bin/pest"
 
 alias cr="COMPOSER_MEMORY_LIMIT=-1 herd composer require"
@@ -31,25 +30,36 @@ alias avp="herd php artisan vendor:publish"
 alias mfs="herd php artisan migrate:fresh --seed"
 
 # NPM
-alias nrw="npm run watch"
 alias nrd="npm run dev"
-alias nrp="npm run prod"
 alias nrb="npm run build"
-alias nrh="npm run hot"
-alias npmclear="rm -rf node_modules && rm package-lock.json && npm cache clear --force"
+alias npmclear="rm -rf node_modules package-lock.json && npm cache clean --force"
 
 # Git
 alias gnew="git init && gaa && gcmsg"
 alias gt="gittower"
 alias nah="git reset --hard && git clean -df"
 
+# Push the current branch, merge it into main/master, push, and switch back
 function gdeploy() {
+  if [[ -n $(git status --porcelain) ]]; then
+    echo "Working tree is not clean. Commit or stash first."
+    return 1
+  fi
+
   local current=$(git branch --show-current)
   local target=$(git show-ref --verify --quiet refs/heads/main && echo "main" || echo "master")
-  git checkout "$target" && \
-  git merge "$current" --no-ff && \
-  git push && \
-  git checkout "$current"
+
+  if [[ "$current" == "$target" ]]; then
+    echo "Already on $target. Check out the branch you want to deploy."
+    return 1
+  fi
+
+  git push -u origin "$current" &&
+    git checkout "$target" &&
+    git pull --ff-only &&
+    git merge --no-ff "$current" &&
+    git push &&
+    git checkout "$current"
 }
 
 # Traversal

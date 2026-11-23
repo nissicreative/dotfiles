@@ -75,7 +75,6 @@ Any file matching `*.local` is gitignored at the repo level for the same reason.
 
 | Alias  | Command                         |
 | ------ | ------------------------------- |
-| `pu`   | `herd php ./vendor/bin/phpunit` |
 | `pest` | `herd php ./vendor/bin/pest`    |
 | `hp`   | `herd php`                      |
 | `cr`   | `herd composer require`         |
@@ -99,19 +98,17 @@ Any file matching `*.local` is gitignored at the repo level for the same reason.
 | Alias      | Command                                                 |
 | ---------- | ------------------------------------------------------- |
 | `nrd`      | `npm run dev`                                           |
-| `nrw`      | `npm run watch`                                         |
 | `nrb`      | `npm run build`                                         |
-| `nrp`      | `npm run prod`                                          |
-| `nrh`      | `npm run hot`                                           |
 | `npmclear` | Remove `node_modules`, `package-lock.json`, clear cache |
 
 ### Git
 
-| Alias  | Command                                         |
-| ------ | ----------------------------------------------- |
-| `gnew` | Init repo, stage all, prompt for commit message |
-| `gt`   | Open in Tower                                   |
-| `nah`  | Hard reset + clean untracked files              |
+| Alias     | Command                                                                  |
+| --------- | ------------------------------------------------------------------------ |
+| `gnew`    | Init repo, stage all, commit with a message: `gnew "Initial commit"`     |
+| `gt`      | Open in Tower                                                            |
+| `nah`     | Hard reset + clean untracked files                                       |
+| `gdeploy` | Push branch, merge `--no-ff` into main/master, push, switch back         |
 
 ### Navigation
 
