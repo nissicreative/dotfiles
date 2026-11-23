@@ -31,11 +31,16 @@ The script creates symlinks from your home directory into the repo, so any edits
 | `~/.gitignore_global`                 | `git/gitignore_global`             |
 | `~/.claude/CLAUDE.md`                 | `claude/CLAUDE.md`                 |
 | `~/.claude/laravel-php-guidelines.md` | `claude/laravel-php-guidelines.md` |
+| `~/.claude/bricks-guidelines.md`      | `claude/bricks-guidelines.md`      |
 | `~/.claude/settings.json`             | `claude/settings.json`             |
 | `~/.claude/skills`                    | `claude/skills/`                   |
 | `~/.claude/commands`                  | `claude/commands/`                 |
 | `~/.copilot/skills`                   | `copilot/skills/`                  |
 | `~/.config/tinkerwell/themes/*.json`  | `tinkerwell/themes/*.json`         |
+
+### Personal scripts
+
+Scripts in `bin/` are on `PATH` (set in `zsh/zshrc`) and made executable by `install.sh`. Currently: `process-svgs`, used by the `process-svgs` skill.
 
 ## Local Overrides
 
@@ -56,7 +61,7 @@ Any file matching `*.local` is gitignored at the repo level for the same reason.
 
 1. Create a directory for the app if one doesn't exist (e.g. `ssh/`)
 2. Add the config file to that directory
-3. Add a `ln -sf` line to `install.sh`
+3. Add a `link` line to `install.sh`
 4. Re-run `./install.sh`
 
 ## Alias Reference
@@ -126,11 +131,14 @@ The `claude/` directory manages configuration for [Claude Code](https://claude.a
 | --------------------------- | -------------------------------------------------------------------------- |
 | `CLAUDE.md`                 | Global instructions for Claude — personal preferences, development context |
 | `laravel-php-guidelines.md` | Laravel/PHP-specific coding standards, included by `CLAUDE.md`             |
-| `settings.json`             | Allowed commands, MCP servers, and other Claude CLI settings               |
+| `bricks-guidelines.md`      | Bricks Builder conventions, imported by the `bricks-init` skill            |
+| `settings.json`             | Permissions, hooks, plugins, and other Claude CLI settings                 |
 | `skills/`                   | Custom slash command skills (e.g. `/stage`)                                |
 | `commands/`                 | Custom slash commands (prompt templates, e.g. `/deploy`)                   |
 
 To update Claude's behavior, edit the files in `claude/` directly — they're symlinked so changes apply immediately.
+
+Claude Code can replace the `~/.claude/settings.json` symlink with a regular file when it saves settings. If `install.sh` warns about it, copy the live file into `claude/settings.json`, delete `~/.claude/settings.json`, and re-run the script. `claude/skills/synced/` is managed by Claude and gitignored.
 
 ## Copilot
 
