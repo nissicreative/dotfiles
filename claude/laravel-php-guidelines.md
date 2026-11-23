@@ -4,11 +4,11 @@
 
 - **Follow Laravel conventions first.** If Laravel has a documented way to do something, use it. Only deviate when you have a clear justification.
 - Use **Laravel Boost** when available and applicable.
-- **Prefer PHP attributes over equivalent class properties and methods** where Laravel supports them (e.g. `#[Fillable]`, `#[Cast]`, `#[Scope]`, `#[Rule]`, `#[On]`, `#[Computed]`). This applies framework-wide — models, jobs, commands, controllers, and Livewire components.
+- **Prefer PHP attributes over equivalent class properties and methods** where Laravel supports them (e.g. `#[Fillable]`, `#[Hidden]`, `#[Scope]`, `#[ObservedBy]`, `#[Validate]`, `#[On]`, `#[Computed]`). This applies framework-wide — models, jobs, commands, controllers, and Livewire components.
 
 ## Code Style
 
-- Follow PSR-1, PSR-2, and PSR-12 coding standards.
+- Follow PSR-12 / PER Coding Style, as enforced by Pint's Laravel preset.
 - Prefer short closures and arrow functions (`fn() =>`) where appropriate.
 - Use short nullable notation: `?string` instead of `string|null`.
 - Avoid inline comments or docblocks unless required for clarity.
@@ -35,7 +35,7 @@ Traits and constants appear at the top of the class without a section header. Al
 
 1. Traits (`use` statements, one per line) - no section header
 2. Constants - no section header
-3. Properties — `$fillable`, `$guarded`, `$hidden`, `$appends` - no section header
+3. Properties — `$fillable`, `$guarded`, `$hidden`, `$appends` - no section header. On Laravel 13+, use the class attributes instead (`#[Fillable]`, `#[Guarded]`, `#[Hidden]`, `#[Appends]`, `#[Table]`)
 4. Casts — prefer `protected function casts(): array` method over the `$casts` array - no section header
 5. Boot / lifecycle hooks (`boot()`, `booted()`)
 6. Relationships
@@ -90,7 +90,7 @@ Traits, constants, and properties are not sectioned — they appear at the top o
 3. Public properties (reactive state, form objects, simple form arrays)
 4. Protected / private properties (locked properties, internal state)
 5. _(section header)_ Lifecycle Hooks — `mount()`, `hydrate()`, `updating()`, `updated()`, etc.
-6. _(section header)_ Validation — only when not using `#[Rule]` attributes; `rules()`, `messages()`, `attributes()`
+6. _(section header)_ Validation — only when not using `#[Validate]` attributes; `rules()`, `messages()`, `attributes()`
 7. _(section header)_ Computed Properties — methods decorated with `#[Computed]`
 8. _(section header)_ Actions — public methods called from the template; `#[On]` listener methods colocated here with their action
 9. _(section header)_ Protected / Private Methods
@@ -115,7 +115,7 @@ public function render(): View
 **Notes:**
 
 - Omit sections that have no members — don't leave empty section blocks
-- Prefer `#[Rule]` attributes colocated with properties over a `rules()` method when the project supports it
+- Prefer `#[Validate]` attributes colocated with properties over a `rules()` method when the project supports it (`#[Rule]` is a legacy alias)
 - Prefer `#[On]` attributes over the `$listeners` property when the project supports it
 - Form objects appear as a public property (`public UserForm $form`) — no special section needed
 
@@ -179,7 +179,7 @@ $condition
 
 ### Artisan Commands
 
-- Suffix
+- Class names: action + `Command` suffix (`DeleteOldRecordsCommand`)
 - Names: kebab-case (`delete-old-records`)
 - Always provide feedback (`$this->comment('All ok!')`)
 - Show progress for loops, summary at end
@@ -198,9 +198,26 @@ $this->comment("Processed {$items->count()} items.");
 
 - Prefer **String interpolation** or `sprintf()` over concatenation:
 
+```php
+// Good
+$greeting = "Hello, {$user->name}";
+$label = sprintf('%s (%d items)', $category->name, $count);
+
+// Avoid
+$greeting = 'Hello, ' . $user->name;
+```
+
 ## Enums
 
-- Use PascalCase for enum values:
+- Use PascalCase for enum cases:
+
+```php
+enum OrderStatus: string
+{
+    case Pending = 'pending';
+    case PartiallyShipped = 'partially_shipped';
+}
+```
 
 ## Whitespace
 
@@ -214,14 +231,21 @@ $this->comment("Processed {$items->count()} items.");
 - Use array notation for multiple rules (easier for custom rule classes):
 
 ```php
-public function rules() {
+public function rules(): array
+{
     return [
         'email' => ['required', 'email'],
     ];
 }
 ```
 
-- Custom validation rules use snake_case:
+- Prefer rule objects (`php artisan make:rule`) for custom validation:
+
+```php
+'type' => ['required', new OrganizationType],
+```
+
+- If a rule must be registered by string name, use snake_case:
 
 ```php
 Validator::extend('organization_type', function ($attribute, $value) {
