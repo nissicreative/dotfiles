@@ -21,8 +21,10 @@ user a small menu of next steps. Do not pick an option on your own.
 Run these in parallel:
 
 - `git status` — see what's tracked, untracked, or already staged
-- `git diff HEAD` — see all unstaged content changes
+- `git diff` — see unstaged content changes
 - `git diff --cached` — see anything already staged
+
+Read untracked files directly, since neither diff shows them.
 
 Read the output carefully. Build a mental picture of every changed file and
 why it likely changed.
@@ -46,9 +48,12 @@ to stage now. You will tell the user about the rest.
 
 ## Step 3 — Stage the chosen group
 
-Use `git add <file>` for whole files. Use `git add -p <file>` when only part
-of a file belongs to this commit — but only if the split is genuinely clean.
-Don't over-engineer it.
+Use `git add <file>` for whole files. Interactive staging (`git add -p`)
+isn't available here, so when only some hunks of a file belong to this
+commit, write those hunks to a patch file and stage them with
+`git apply --cached <patch>`, then confirm with `git diff --cached <file>`.
+Only do this when the split is genuinely clean. Otherwise, leave the file
+unstaged and mention it under "Not staged". Don't over-engineer it.
 
 Never stage:
 

@@ -48,8 +48,8 @@ created by another engineer. Your job is to implement it exactly as specified.
 Rules:
 - Follow each step precisely. Do not deviate or make design decisions beyond
   what is written.
-- Use @workspace to read relevant files before making changes so you have
-  full context.
+- Read the relevant files in the workspace before making changes so you
+  have full context.
 - If any step is ambiguous, a file referenced doesn't exist, or you encounter
   an unexpected state, stop and ask for clarification rather than guessing.
 - After completing all changes, run the verification steps at the end.
@@ -70,21 +70,23 @@ exists) after completing the implementation.
 
 ## Step 5 — Copy to clipboard
 
-Pipe the full formatted prompt through `pbcopy`:
+Write the full formatted prompt to a temporary file with the Write tool,
+then copy it:
 
 ```bash
-printf '%s' "<prompt>" | pbcopy
+pbcopy < /path/to/copilot-prompt.md
 ```
 
-Use `printf '%s'` rather than `echo` to avoid adding an extra newline.
+Don't pass the prompt through a shell string (`printf`/`echo`): plan content
+with quotes, `$` or backticks would be mangled or executed.
 
 ## Step 6 — Confirm to the user
 
 Tell the user:
 - Which plan file was used
 - That the prompt is on their clipboard
-- To open Copilot Chat in VS Code (Ctrl+Shift+I / Cmd+Shift+I), type `@workspace`,
-  paste, and send
+- To open Copilot Chat in VS Code, switch it to **Agent** mode (Ask mode
+  and `@workspace` can't edit files), paste, and send
 - One reminder: Copilot won't have Claude's exploration context, so the plan
   should be self-contained — plan files are designed to be, but flag if the
   selected plan looked thin on detail
@@ -100,7 +102,7 @@ Prompt copied to clipboard.
 
 Plan used: ~/.claude/plans/add-guest-checkout-flow.md
 
-Open Copilot Chat (Cmd+Shift+I), type @workspace, paste, and send.
+Open Copilot Chat, switch to Agent mode, paste, and send.
 
 Note: the plan's Verification section includes specific routes to test —
 make sure Copilot runs those steps before you mark it done.
