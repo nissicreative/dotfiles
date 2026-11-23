@@ -1,0 +1,10 @@
+{
+  "typography": {
+    "typographyBody": {
+      "text-wrap": "pretty"
+    },
+    "typographyHeadings": {
+      "text-wrap": "balance"
+    }
+  }
+}

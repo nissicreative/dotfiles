@@ -1,0 +1,51 @@
+{
+  "prerequisites": {
+    "abilitiesApi": true
+  },
+  "confirmPerSite": {
+    "postTypes": ["page"]
+  },
+  "apply": {
+    "customImageSizes": true,
+    "elementAttsAsNeeded": true,
+    "smoothScroll": true,
+    "saveFormSubmissions": true,
+    "wp_auth_url_behavior": "default",
+    "generateTemplateScreenshots": "0",
+    "generateComponentScreenshots": "0",
+    "builderAutosaveDisabled": true,
+    "builderMode": "dark",
+    "builderLocale": "site-default",
+    "builderToolbarLogoLink": "dashboard",
+    "builderResponsiveControlIndicator": "any",
+    "builderMediaPicker": "bricks",
+    "builderMediaHealthEnabled": "1",
+    "builderMediaHealthCheckOversized": "1",
+    "builderMediaHealthCheckMissingAlt": "1",
+    "builderMediaHealthCheckBroken": "1",
+    "builderMediaHealthCheckObsolete": "1",
+    "builderMediaHealthCheckDerivatives": "1",
+    "builderMediaHealthImageMaxSize": "1",
+    "builderMediaHealthFontMaxSize": "0.5",
+    "builderMediaHealthDocumentMaxSize": "5",
+    "builderMediaHealthAudioMaxSize": "10",
+    "builderMediaHealthVideoMaxSize": "50",
+    "builderMediaHealthObsoleteExtensions": "bmp,tif,tiff",
+    "disableElementSpacing": true,
+    "structureDuplicateElement": true,
+    "structureDeleteElement": true,
+    "structureCollapsed": true,
+    "structureAutoSync": true,
+    "builderHtmlCssConverter": "confirm",
+    "builderGlobalClassesImport": "conflicts",
+    "builderInstantNavigation": true,
+    "disableEmojis": true,
+    "disableJqueryMigrate": true,
+    "cacheQueryLoops": true,
+    "cssLoading": "file",
+    "disableBricksCascadeLayer": false
+  },
+  "manual": {
+    "executeCodeEnabled": false
+  }
+}
