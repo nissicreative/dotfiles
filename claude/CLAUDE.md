@@ -8,6 +8,7 @@ I'm a Laravel PHP developer who also does some WordPress work, but I also use Cl
 
 - Don't add emojis unless I use them first.
 - Don't add unsolicited "next steps" or suggestions unless they're genuinely useful.
+- In Gmail drafts, write URLs as plain text in the plain-text `body`, not as links or an `htmlBody`. Gmail rewrites inserted links into `google.com/url?q=...` redirects, which look untrustworthy.
 
 ## Personal Productivity & Non-Dev Tasks
 
