@@ -128,12 +128,26 @@ Always include:
 Add anything Step 2 flagged. Commit `.claude/settings.json` (shared
 permissions) and `CLAUDE.md`.
 
+The global `~/.gitignore_global` also applies, and it drops archives
+(`*.zip`, `*.gz`, `*.tar`, ...) and `*.log` without a word. After `git init`
+and `git add -A`, list what got ignored:
+
+```sh
+git ls-files --others --ignored --exclude-standard
+```
+
+Ignore `.DS_Store` and `settings.local.json` in that list. Anything else (a
+Bricks transfer package is a zip) goes in the Step 5 summary with a choice:
+force-add it with `git add -f`, or leave it out. If it's left out and
+`CLAUDE.md` refers to it, say there that the file exists only on this
+machine.
+
 ## Step 5: Confirm
 
 Show the user, briefly:
 
 - What will be committed (folder-level summary, total size)
-- What's ignored and why
+- What's ignored and why, including anything the global gitignore dropped
 - Which notes moved, which stayed in memory, and any guideline suggestions
 - Anything client-sensitive that's included
 
