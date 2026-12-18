@@ -1,3 +1,4 @@
 .DS_Store
 *.local
 claude/skills/synced/
+claude/skills/.trash/
