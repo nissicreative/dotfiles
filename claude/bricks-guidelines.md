@@ -7,6 +7,12 @@
 - Reuse existing classes, variables and components before creating new ones. On an inherited site, match its naming convention even when it differs from mine.
 - Run `/bricks-init` when a project has no CLAUDE.md importing this file.
 
+## Project Notes
+
+- Save durable project knowledge (client context, decisions, site quirks) in `docs/notes/<slug>.md` in the project folder, one fact per file, and list it in the project CLAUDE.md's Project Notes section. Don't use auto-memory for it: auto-memory is tied to this machine's path and doesn't sync.
+- Gotchas that apply to every Bricks site go in this file under MCP Gotchas instead.
+- `/wp-workspace-repo` moves an older project's auto-memory into `docs/notes/` and pushes the folder to a private GitHub repo.
+
 ## Code
 
 - Site-wide CSS lives in Bricks by default: theme styles, global classes, or Bricks > Settings > Custom code > Custom CSS (not writable through the MCP, so hand me the snippet to paste). Use WPCodeBox 2 for CSS only where it's the better fit, e.g. conditional loading.
