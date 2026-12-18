@@ -1,0 +1,12 @@
+<!--
+WPCodeBox: HTML, Frontend Header hook.
+Conditions: Location is Frontend AND User Logged-in Status is logged out (keeps the owner's visits out).
+Replace G-XXXXXXXXXX with the measurement ID (carry over the old site's ID; crawl.py --old reports it).
+-->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-XXXXXXXXXX');
+</script>
