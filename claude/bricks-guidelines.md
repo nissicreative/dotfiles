@@ -17,6 +17,7 @@
 
 - Site-wide CSS lives in Bricks by default: theme styles, global classes, or Bricks > Settings > Custom code > Custom CSS (not writable through the MCP, so hand me the snippet to paste). Use WPCodeBox 2 for CSS only where it's the better fit, e.g. conditional loading.
 - Site-wide PHP and JS live in WPCodeBox 2, not the child theme and not Bricks Code elements.
+- WPCodeBox 2 runs PHP snippets through `eval()` inside a method, so top-level `const`, `namespace` and `use` imports are syntax errors and the snippet gets auto-disabled. Use `define()`, local variables or function return values. Functions and inline `?>` HTML are fine. Test a snippet by eval'ing it inside a class method before handing it over.
 - Bricks code execution stays off.
 - One-time setup (like site options) runs as a WPCodeBox snippet I run manually.
 
