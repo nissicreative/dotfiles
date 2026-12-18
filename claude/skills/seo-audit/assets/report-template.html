@@ -1,4 +1,10 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
 <title>__TITLE__</title>
+<meta name="claude:search" content="An SEO and AI-search audit report: a scorecard by area, a prioritised fix list, findings with examples, and a searchable, filterable ledger of every audited __NOUN__ with its issues.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -145,6 +151,8 @@ tr.detail td { background: var(--sunk); padding: var(--s-4) var(--s-5); }
 footer { max-width: 860px; margin: var(--s-7) auto 0; color: var(--muted); font-size: var(--t-sm); display: flex; flex-direction: column; gap: var(--s-2); }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
+</head>
+<body>
 
 <div class="wrap">
 __BODY__
@@ -152,16 +160,16 @@ __BODY__
 
 <section id="ledger-sec" class="wide" aria-labelledby="h-led" style="margin-top: var(--s-8);">
   <div class="ledger-head">
-    <h2 id="h-led">Post ledger</h2>
-    <p class="muted">Every audited post with its checks, as found before any fixes. Click a row for details.</p>
-    <div class="controls"><input type="search" id="q" placeholder="Search title, slug or ID" aria-label="Search posts"></div>
-    <div class="controls" id="chips" role="group" aria-label="Filter posts"></div>
+    <h2 id="h-led">__NOUN_CAP__ ledger</h2>
+    <p class="muted">Every audited __NOUN__ with its checks, as found before any fixes. Click a row for details.</p>
+    <div class="controls"><input type="search" id="q" placeholder="Search title, slug or ID" aria-label="Search __NOUN__s"></div>
+    <div class="controls" id="chips" role="group" aria-label="Filter __NOUN__s"></div>
     <span class="count" id="count"></span>
   </div>
   <div class="tbl-scroll">
     <table id="ledger">
       <thead><tr>
-        <th><button data-k="title">Post</button></th><th><button data-k="date">Date</button></th><th><button data-k="cat">Category</button></th>
+        <th><button data-k="title">__NOUN_CAP__</button></th><th><button data-k="date">Date</button></th><th><button data-k="cat">Category</button></th>
         <th class="num"><button data-k="words">Words</button></th><th class="num"><button data-k="h2">H2s</button></th><th class="num"><button data-k="links">Links</button></th>
         <th>Issues</th><th><button data-k="cluster">Group</button></th>
       </tr></thead>
@@ -180,6 +188,7 @@ __BODY__
   const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const SEV = { typos: 'c', accuracy: 'c', 'desc-missing': 'c', 'alt-stuffed': 'c', 'not-200': 'c', noindex: 'c',
     content: 'w', opener: 'w', closer: 'w', 'desc-formula': 'w', 'seo-long': 'w', 'seo-dup': 'w', 'title-dup': 'w', 'kw-missing': 'w',
+    'seo-path': 'c', 'title-missing': 'c', 'h1-missing': 'w', 'h1-multi': 'w', 'desc-dup': 'w', 'canonical-other': 'c', 'schema-invalid': 'c', 'low-html': 'c', orphan: 'w', 'img-no-alt': 'w',
     'alt-label': 'w', 'alt-empty': 'w', 'no-thumb': 'w', 'thin': 'w' };
   const SHORT = { typos: 'Typos', accuracy: 'Accuracy', content: 'Content' };
   const label = f => SHORT[f] || (L[f] || f).replace(/ \(.*\)$/, '');
@@ -187,11 +196,11 @@ __BODY__
     ['all', 'All', r => true],
     ['typos', 'Typos', r => r.typos.length], ['accuracy', 'Accuracy', r => r.accuracy.length], ['content', 'Broken or content', r => r.other.length || r.grammar.length],
     ['opener', 'No-answer opener', r => r.flags.includes('opener')], ['desc', 'Description', r => r.flags.some(f => f.startsWith('desc'))],
-    ['seo', 'SEO title', r => r.flags.some(f => ['seo-case', 'seo-long', 'seo-dup', 'title-dup'].includes(f))],
-    ['img', 'Image', r => r.flags.some(f => f.startsWith('alt') || f === 'no-thumb')], ['thin', 'Under 300 words', r => r.words < 300],
-    ['group', 'In a group', r => !!r.cluster], ['nogroup', 'Not in a group', r => !r.cluster]
+    ['seo', 'SEO title', r => r.flags.some(f => ['seo-case', 'seo-long', 'seo-short', 'seo-path', 'seo-dup', 'title-dup', 'title-missing'].includes(f))],
+    ['img', 'Image', r => r.flags.some(f => f.startsWith('alt') || ['no-thumb', 'img-no-alt'].includes(f))], ['h1', 'H1', r => r.flags.some(f => f.startsWith('h1'))], ['thin', 'Under 300 words', r => r.flags.includes('thin')],
+    ['group', 'In a group', r => !!r.cluster], ['nogroup', 'Not in a group', r => !r.cluster && rows.some(x => x.cluster)]
   ].filter(f => f[0] === 'all' || rows.some(f[2]));
-  let active = 'all', sortK = 'date', sortDir = 1, q = '';
+  let active = 'all', sortK = D.cms ? 'date' : 'id', sortDir = 1, q = '';
   try { active = localStorage.getItem('seo-audit-filter') || 'all'; } catch (e) {}
   if (!FILTERS.some(f => f[0] === active)) active = 'all';
   const chips = document.getElementById('chips');
@@ -206,33 +215,35 @@ __BODY__
     const k = b.dataset.k; sortDir = sortK === k ? -sortDir : (['words', 'h2', 'links'].includes(k) ? -1 : 1); sortK = k;
     document.querySelectorAll('#ledger th button').forEach(x => x.removeAttribute('data-dir')); b.setAttribute('data-dir', sortDir > 0 ? '↑' : '↓'); render();
   }));
-  document.querySelector('#ledger th button[data-k="date"]').setAttribute('data-dir', '↑');
+  if (D.cms) document.querySelector('#ledger th button[data-k="date"]').setAttribute('data-dir', '↑');
   const body = document.getElementById('ledger-body'), open = new Set();
   const tags = r => '<div class="tags">' + r.flags.map(f => '<span class="tag ' + (SEV[f] || '') + '">' + esc(label(f)) + (f === 'typos' ? ' ' + r.typos.length : '') + '</span>').join('') + '</div>';
   const list = (h, a) => a.length ? '<div><h4>' + h + '</h4><ul>' + a.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul></div>' : '';
   const detail = r => '<tr class="detail"><td colspan="8"><div class="dgrid">' +
-    '<div><h4>Search result</h4><p><b>' + esc(r.seo) + '</b> <span class="cell-small">(' + r.seo.length + ')</span></p><p class="cell-small">' + esc(r.url || r.slug) + '</p><p>' + (esc(r.desc) || '<i>no description</i>') + ' <span class="cell-small">(' + (r.desc || '').length + ')</span></p><p class="cell-small">Keyphrase: ' + (esc(r.kw) || '<i>none</i>') + ' · Tags: ' + (r.tags.length ? esc(r.tags.join(', ')) : '<i>none</i>') + '</p></div>' +
-    '<div><h4>Featured image</h4><p class="mono cell-small">' + (esc(r.img) || '<i>none</i>') + (r.imgUses > 1 ? ' · used on ' + r.imgUses + ' posts' : '') + '</p><p>Alt: ' + (esc(r.alt) || '<i>empty</i>') + '</p></div>' +
+    '<div><h4>Search result</h4><p><b>' + esc(r.seo) + '</b> <span class="cell-small">(' + r.seo.length + ')</span></p><p class="cell-small">' + esc(r.url || r.slug) + '</p><p>' + (esc(r.desc) || '<i>no description</i>') + ' <span class="cell-small">(' + (r.desc || '').length + ')</span></p>' + (D.cms ? '<p class="cell-small">Keyphrase: ' + (esc(r.kw) || '<i>none</i>') + ' · Tags: ' + (r.tags.length ? esc(r.tags.join(', ')) : '<i>none</i>') + '</p>' : '') + '</div>' +
+    (r.live ? '<div><h4>On the live page</h4><p>H1: ' + (r.live.h1_text.length ? esc(r.live.h1_text.join(' / ')) : '<i>none</i>') + '</p><p>Canonical: ' + (esc(r.live.canonical) || '<i>none</i>') + '</p><p>Schema: ' + (esc((r.live.schema_types || []).join(', ')) || '<i>none</i>') + '</p><p class="cell-small">' + (r.live.inlinks == null ? '' : r.live.inlinks + ' pages link here · ') + r.live.imgs + ' images, ' + r.live.no_alt + ' without an alt attribute</p></div>' : '') + (D.cms ? '<div><h4>Featured image</h4><p class="mono cell-small">' + (esc(r.img) || '<i>none</i>') + (r.imgUses > 1 ? ' · used on ' + r.imgUses + ' posts' : '') + '</p><p>Alt: ' + (esc(r.alt) || '<i>empty</i>') + '</p></div>' : '') +
     list('Typos and mechanical errors', r.typos) + list('Grammar and wording', r.grammar) + list('Accuracy for the owner', r.accuracy) + list('Other problems', r.other) +
     '</div></td></tr>';
   function render() {
     const fn = FILTERS.find(f => f[0] === active)[2];
     const l = rows.filter(fn).filter(r => !q || (r.title + ' ' + r.slug + ' ' + r.id).toLowerCase().includes(q));
     l.sort((a, b) => { const x = a[sortK], y = b[sortK]; return (x > y ? 1 : x < y ? -1 : 0) * sortDir; });
-    body.innerHTML = l.map(r => '<tr class="post" data-id="' + r.id + '" tabindex="0" aria-expanded="' + open.has(r.id) + '">' +
-      '<td><span class="t">' + esc(r.title) + '</span><span class="s">' + r.id + ' · ' + esc(r.slug) + '</span></td>' +
+    body.innerHTML = l.map(r => '<tr class="post" data-id="' + esc(r.id) + '" tabindex="0" aria-expanded="' + open.has(String(r.id)) + '">' +
+      '<td><span class="t">' + esc(r.title) + '</span><span class="s">' + esc(D.cms ? r.id + ' · ' + r.slug : r.id) + '</span></td>' +
       '<td class="cell-small" style="white-space:nowrap">' + r.date + '</td><td class="cell-small">' + esc(r.cat) + '</td>' +
       '<td class="num">' + r.words + '</td><td class="num">' + r.h2 + '</td><td class="num">' + r.links + '</td>' +
       '<td style="min-width:220px">' + tags(r) + '</td><td>' + (r.cluster ? '<span class="tag m">' + esc(r.cluster) + '</span>' : '<span class="cell-small">—</span>') + '</td></tr>' +
-      (open.has(r.id) ? detail(r) : '')).join('');
-    document.getElementById('count').textContent = l.length + ' of ' + rows.length + ' posts';
+      (open.has(String(r.id)) ? detail(r) : '')).join('');
+    document.getElementById('count').textContent = l.length + ' of ' + rows.length + ' __NOUN__s';
   }
-  function toggle(tr) { const id = +tr.dataset.id; open.has(id) ? open.delete(id) : open.add(id); render(); const el = body.querySelector('tr.post[data-id="' + id + '"]'); if (el) el.focus(); }
+  function toggle(tr) { const id = tr.dataset.id; open.has(id) ? open.delete(id) : open.add(id); render(); const el = [...body.querySelectorAll('tr.post')].find(x => x.dataset.id === id); if (el) el.focus(); }
   body.addEventListener('click', e => { const tr = e.target.closest('tr.post'); if (tr) toggle(tr); });
   body.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('tr.post')) { e.preventDefault(); toggle(e.target); } });
   render();
   const tb = document.getElementById('typo-body');
   if (tb) { const byId = Object.fromEntries(rows.map(r => [r.id, r]));
-    tb.innerHTML = rows.flatMap(r => r.typos.map(t => { const [w, x] = t.split(' → '); return '<tr><td><span class="postref">' + r.id + '</span> ' + esc(r.title) + '</td><td class="strike">' + esc(w) + '</td><td class="fixw">' + esc(x || '') + '</td></tr>'; })).join(''); }
+    tb.innerHTML = rows.flatMap(r => r.typos.map(t => { const [w, x] = t.split(' → '); return '<tr><td><span class="postref">' + esc(r.id) + '</span> ' + esc(r.title) + '</td><td class="strike">' + esc(w) + '</td><td class="fixw">' + esc(x || '') + '</td></tr>'; })).join(''); }
 })();
 </script>
+</body>
+</html>

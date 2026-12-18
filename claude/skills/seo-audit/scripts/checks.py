@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
-"""Automated checks over export.json (+ optional crawl.json). Output feeds the report ledger.
+"""Automated checks over export.json + crawl.json, for any platform. Output feeds the report ledger.
 
 Usage: checks.py <export.json> <checks.json> [--crawl crawl.json] [--brand "Site Name"]
 
-Produces, per post: flags (see FLAGS), rendered SEO title, metrics; and site-wide:
+Records with kind "page" skip the blog-only checks (length, tags, featured image, opener); records without a kind are posts.
+
+Produces, per page or post: flags (see FLAGS), rendered SEO title, metrics; and site-wide:
   typo_candidates   dictionary misses with posts + context (confirm by reading; many are names/jargon)
   doubled_words     "the the" etc. with context
   claims            sentences containing numbers that tend to contradict across posts (%, items, years, $)
@@ -23,7 +25,12 @@ FLAGS = {
     'no-h2': 'No H2s', 'no-links': 'No in-body internal links', 'thin': 'Under 300 words',
     'no-thumb': 'No featured image', 'alt-empty': 'Featured image alt empty', 'alt-stuffed': 'Alt text is a keyword dump',
     'alt-label': 'Alt text is a bare label', 'img-reused': 'Featured image shared with other posts',
-    'no-tags': 'No tags', 'noindex': 'Post is noindexed', 'not-200': 'Live page did not return 200',
+    'no-tags': 'No tags', 'noindex': 'Noindexed', 'not-200': 'Live page did not return 200',
+    'title-missing': 'No <title>', 'seo-short': 'Title under 30 chars', 'seo-path': 'Title looks generated from the URL',
+    'desc-dup': 'Description duplicates another page', 'h1-missing': 'No H1', 'h1-multi': 'More than one H1', 'heading-skip': 'Heading levels skip',
+    'canonical-missing': 'No canonical', 'canonical-other': 'Canonical points elsewhere', 'og-missing': 'No Open Graph title or image',
+    'schema-none': 'No structured data', 'schema-invalid': 'Structured data does not parse', 'img-no-alt': 'Image without an alt attribute',
+    'img-unsized': 'Images without width and height', 'low-html': 'Almost no text in the HTML (image-only, client-rendered or a form)', 'link-text': 'Links that say only "click here"', 'orphan': 'No internal links point here',
 }
 FORMULA = re.compile(r"(?i)\b(is|are) (the|a) (main )?(topic|focus|subject|discussion)\b|(topic|focus|subject) (of|for) this (blog|post|article)|"
                      r"\bthis (blog|post|article)( will)? (focus|explain|discuss)|\bis a (common |frequent )?(topic|question) (we|i)\b")
@@ -32,7 +39,8 @@ CLAIM = re.compile(r"(?i)[^.!?\n]*(\d+\s?%|\b\d{2,4} items\b|\b\d+\+? years\b|\$
 
 args = sys.argv
 exp = json.load(open(args[1]))
-crawl = json.load(open(args[args.index('--crawl') + 1]))['posts'] if '--crawl' in args else {}
+full = json.load(open(args[args.index('--crawl') + 1])) if '--crawl' in args else {'posts': {}, 'site': {}}
+crawl, site = full['posts'], full['site']
 brand = args[args.index('--brand') + 1] if '--brand' in args else ''
 posts = exp['posts']
 
@@ -41,7 +49,7 @@ try:
 except OSError:
     WORDS = set()
 SUFFIX = [('s', ''), ('es', ''), ('ies', 'y'), ('ed', ''), ('ed', 'e'), ('ing', ''), ('ing', 'e'), ('ly', ''), ('er', ''), ('ers', ''),
-          ("'s", ''), ('d', ''), ('ied', 'y'), ('ment', ''), ('ments', ''), ('ness', ''), ('ally', 'al'), ('ily', 'y'), ('ation', 'ate')]
+          ("'s", ''), ('d', ''), ('ied', 'y'), ('ment', ''), ('ments', ''), ('ness', ''), ('ally', 'al'), ('ily', 'y'), ('ation', 'ate'), ('est', ''), ('est', 'e'), ('iest', 'y'), ('er', 'e'), ('ier', 'y')]
 
 
 COMMON = set('blog blogs online email emails website websites internet checklist timeline roadmap upfront anytime spreadsheet '
@@ -78,12 +86,47 @@ rtc = collections.Counter(t.lower() for t in rts.values())
 kws = collections.Counter((p['seo'].get('kw') or '').lower().strip('?. ') for p in posts if p['seo'].get('kw'))
 thumb_use = {int(k): v for k, v in exp.get('thumb_use', {}).items()}
 
+descs = collections.Counter((c.get('desc') or '').strip().lower() for c in crawl.values())
 rows, typo, doubled, claims = [], collections.defaultdict(list), [], []
+
+
+def squash(s):
+    return re.sub(r'[^a-z0-9]+', ' ', s.lower()).strip()
+
+
+def rendered_flags(p, c):
+    """Checks on the live HTML. Needs the fields crawl.py writes."""
+    f, t, path = [], c.get('title') or '', re.sub(r'^https?://[^/]+', '', p['url']).strip('/')
+    if not t: f.append('title-missing')
+    elif len(t) < 30: f.append('seo-short')
+    if '/' in path and squash(t.split(' | ')[0]) == squash(path): f.append('seo-path')
+    if c.get('desc') and descs[c['desc'].strip().lower()] > 1: f.append('desc-dup')
+    if c.get('h1') == 0: f.append('h1-missing')
+    if c.get('h1', 0) > 1: f.append('h1-multi')
+    levels = [int(h[1]) for h in p['heads']]
+    if any(b - a > 1 for a, b in zip(levels, levels[1:])): f.append('heading-skip')
+    canon = c.get('canonical')
+    if not canon: f.append('canonical-missing')
+    elif canon.split('?')[0].rstrip('/') != p['url'].split('?')[0].rstrip('/'): f.append('canonical-other')
+    if not (c['og'].get('title') and c['og'].get('image')): f.append('og-missing')
+    if c.get('schema_invalid'): f.append('schema-invalid')
+    if not c.get('schema_types'): f.append('schema-none')
+    if c.get('imgs_missing_alt'): f.append('img-no-alt')
+    if sum(not i.get('sized', True) for i in p['body_imgs']) > 2: f.append('img-unsized')
+    if c.get('inlinks') == 0 and path: f.append('orphan')
+    if p['words'] < 60 and exp['plugin'] == 'crawl': f.append('low-html')
+    if any(squash(l[1]) in ('here', 'click here', 'read more', 'learn more', 'more') for l in p['int']): f.append('link-text')
+    return f
+
+
 for p in posts:
     f, s, t = [], p['seo'], p['text']
     c = crawl.get(str(p['id']), {})
     desc = c.get('desc') if c.get('desc') is not None else (s.get('desc') or '')
-    if not s.get('title'): f.append('seo-empty')
+    is_post, crawled = p.get('kind', 'post') == 'post', exp['plugin'] == 'crawl'
+    if c.get('og') is not None: f += rendered_flags(p, c)
+    if crawled: pass                     # no CMS fields to read: the rendered title is the title
+    elif not s.get('title'): f.append('seo-empty')
     elif s['title'][1:] == s['title'][1:].lower() and len(s['title'].split()) > 2: f.append('seo-case')
     if len(rts[p['id']]) > 60: f.append('seo-long')
     if rtc[rts[p['id']].lower()] > 1: f.append('seo-dup')
@@ -91,27 +134,28 @@ for p in posts:
     else:
         if FORMULA.search(desc): f.append('desc-formula')
         if not 120 <= len(desc) <= 158: f.append('desc-len')
-    if titles[p['title'].lower()] > 1: f.append('title-dup')
+    if titles[p['title'].lower()] > 1 and p['title']: f.append('title-dup')
     if re.search(r'-\d$', p['slug']): f.append('slug-num')
     if len(p['slug']) > 60: f.append('slug-long')
     if exp['plugin'] in ('yoast', 'rankmath'):
         if not s.get('kw'): f.append('kw-missing')
         elif kws[s['kw'].lower().strip('?. ')] > 1: f.append('kw-dup')
-    if FORMULA.search(t[:250]): f.append('opener')
-    if CLOSER.search(t[-400:]): f.append('closer')
+    if is_post and FORMULA.search(t[:250]): f.append('opener')
+    if is_post and CLOSER.search(t[-400:]): f.append('closer')
     h2 = sum(1 for h in p['heads'] if h.startswith('h2'))
-    if not h2: f.append('no-h2')
-    if not p['int']: f.append('no-links')
-    if p['words'] < 300: f.append('thin')
+    if not h2 and is_post: f.append('no-h2')
+    if not p['int'] and is_post: f.append('no-links')
+    if p['words'] < 300 and is_post: f.append('thin')
     th = p.get('thumb')
-    if not th: f.append('no-thumb')
+    if not th:
+        if not crawled: f.append('no-thumb')
     else:
         alt = th.get('alt') or ''
         if not alt: f.append('alt-empty')
         elif alt.count(',') >= 4: f.append('alt-stuffed')
         elif ' - ' in alt or re.search(r'-\d+$|\.(jpe?g|png|webp)$', alt, re.I) or len(alt.split()) == 1: f.append('alt-label')
         if len(thumb_use.get(th['id'], [])) > 1: f.append('img-reused')
-    if not p['tags']: f.append('no-tags')
+    if not p['tags'] and not crawled: f.append('no-tags')
     if s.get('noindex') or 'noindex' in (c.get('robots') or ''): f.append('noindex')
     if c and c.get('status') != 200: f.append('not-200')
 
@@ -128,16 +172,20 @@ for p in posts:
                  'seo': rts[p['id']], 'seoRaw': s.get('title') or '', 'desc': desc, 'kw': s.get('kw') or '',
                  'cat': (p['cats'] or [''])[0], 'cats': p['cats'], 'tags': p['tags'], 'words': p['words'], 'h2': h2, 'links': len(p['int']),
                  'img': th['file'] if th else '', 'alt': th.get('alt', '') if th else '', 'imgUses': len(thumb_use.get(th['id'], [])) if th else 0,
-                 'bricks_built': p['bricks_built'], 'flags': f})
+                 'bricks_built': p['bricks_built'], 'kind': p.get('kind', 'post'), 'flags': f,
+                 'live': {k: c.get(k) for k in ('h1_text', 'canonical', 'schema_types', 'inlinks', 'in_sitemap', 'robots')} | {'imgs': len(p['body_imgs']), 'no_alt': len(c.get('imgs_missing_alt') or [])} if c.get('og') is not None else None})
+
+for w in re.findall(r"[A-Za-z][A-Za-z'’\-]*[A-Za-z]", re.sub(r'\S+\.\S+', ' ', ' \n '.join(site.get('shared_text', [])))):
+    if not known(w) and not w.isupper(): typo[w].append('shared text')
 
 tagc = {t['slug']: t['count'] for t in exp.get('tags', [])}
 stems = collections.defaultdict(list)
 for slug in tagc:
     stems[re.sub(r'^(divorce-and-|divorce-)|s$', '', slug)].append(slug)
 out = {
-    'plugin': exp['plugin'], 'flag_labels': FLAGS, 'rows': rows,
+    'plugin': exp['plugin'], 'site': {k: site[k] for k in ('checks', 'phones', 'sitemap', 'bots', 'heavy_images') if k in site}, 'flag_labels': FLAGS, 'rows': rows,
     'counts': dict(collections.Counter(x for r in rows for x in r['flags'])),
-    'typo_candidates': sorted(({'word': w, 'n': len(ids), 'ids': sorted(set(ids))[:8]} for w, ids in typo.items()),
+    'typo_candidates': sorted(({'word': w, 'n': len(ids), 'ids': sorted(set(ids), key=str)[:8]} for w, ids in typo.items()),
                               key=lambda x: (x['n'], x['word'].lower())),
     'doubled_words': doubled, 'claims': claims,
     'image_reuse': {k: v for k, v in thumb_use.items() if len(v) > 1},
@@ -146,6 +194,6 @@ out = {
 }
 json.dump(out, open(args[2], 'w'), ensure_ascii=False, indent=1)
 words = sorted(r['words'] for r in rows)
-print(f"posts={len(rows)} median_words={words[len(words) // 2] if words else 0} typo_candidates={len(out['typo_candidates'])} "
+print(f"records={len(rows)} posts={sum(r['kind'] == 'post' for r in rows)} median_words={words[len(words) // 2] if words else 0} typo_candidates={len(out['typo_candidates'])} "
       f"doubled={len(doubled)} claims={len(claims)}")
 print('flags:', json.dumps(out['counts']))

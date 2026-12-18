@@ -1,6 +1,6 @@
 # SEO plugin adapters
 
-`scripts/export.php` detects the plugin and reads the fields below; `scripts/build_push.py` writes them. Settings and
+`scripts/wordpress/export.php` detects the plugin and reads the fields below; `scripts/wordpress/build_push.py` writes them. Settings and
 rendered output differ between plugins in ways the meta keys don't show, so **always confirm a setting on the live
 page** (`crawl.py`) before reporting it. (On the first audit, a wrong option key made indexable-looking tag archives
 that were in fact noindexed.)

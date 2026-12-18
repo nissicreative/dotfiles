@@ -148,7 +148,7 @@ Write `CLAUDE.md` in the project root (merge with any existing content):
 - Staging: {url, if any}
 - MCP server: `{server-name}`
 - Built as: {new build | existing site, inherited conventions}
-- SEO plugin: {The SEO Framework | Yoast | Rank Math | none} (the `wp-seo-audit` skill reads this)
+- SEO plugin: {The SEO Framework | Yoast | Rank Math | none} (the `seo-audit` skill reads this)
 
 ## Conventions
 

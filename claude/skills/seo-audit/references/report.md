@@ -21,14 +21,23 @@ Artifact quickstart before the first publish, as with any page.
 
 ## Areas
 
-Use the user's own list of what to audit as the area names. The default set: titles, descriptions and slugs; typos and
-grammar; accuracy (for the owner); images; categories and tags; answer-engine readiness.
+Use the user's own list of what to audit as the area names. Default for a whole site: technical
+foundations (sitemap, hosts, canonicals, robots, links); titles, descriptions and headings; structured data and sharing;
+site structure and internal links; images and speed; content, typos and grammar; accuracy (for the owner); answer-engine
+readiness. Default for a blog: titles, descriptions and slugs; typos and grammar; accuracy; images; categories and tags;
+answer-engine readiness.
+
+Score answer-engine readiness on its own row even though its fixes overlap. Clients ask about it by name.
 
 ## Rules
 
 - Every number on the page comes from a script output. Recount after any edit to the notes; the first audit had three
   wrong counts that a recount caught.
 - Quote real examples from the site; one typical and one good example beats a paragraph of description.
-- Refer to posts by ID and title together (the owner doesn't know IDs; you need them to fix things).
+- Count causes, not symptoms: "one layout line leaves 26 pages without a description" beats "26 errors".
+- Name the file, setting or record to change, so each finding can be fixed without repeating the audit.
+- Refer to pages by title and path, and WordPress posts by title and ID.
+- Link the official source for any safety, legal or search-engine claim.
+- Effort labels describe the size of the change, not a promise of time.
 - When a later check shows a finding was wrong, correct the report and say so to the user.
 - Footer: a short method note (what was exported, what was crawled, that every post was read).

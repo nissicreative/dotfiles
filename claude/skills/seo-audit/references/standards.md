@@ -1,7 +1,50 @@
 # What good looks like
 
 Use these to judge findings and to write fixes. They are targets, not Yoast traffic lights: success is measured in
-Search Console impressions and clicks.
+Search Console impressions and clicks. If the user has Search Console access, its queries beat any guess about what people
+search for.
+
+Sections marked **(AEO)** are the ones to report when the user asks only about AI search.
+
+## Every page (AEO)
+
+| Item | Standard |
+|---|---|
+| Title | Unique, ≤60 characters, says what the page offers and, for local businesses, where. "About \| Brand" wastes it. |
+| Meta description | Unique, 120–155 characters, specific. An empty tag is the same as none. |
+| H1 | Exactly one, naming the page's subject. Heading levels don't skip. |
+| Canonical | Present, absolute, pointing to the page itself. |
+| Open Graph | `og:title`, `og:description`, `og:image` (1200×630), `og:url`. Affects shared links, not ranking. |
+| Text in HTML | The content is text in the served HTML, not inside an image and not added by JavaScript. |
+| Images | `<img>` with alt, width and height, modern format, sized to how they display. Photos over 300 KB need a reason. |
+| Links | Text says where it goes ("Midnight Mulch details", not "click here"). Every page has at least one internal link to it. |
+| Speed | Largest image not lazy-loaded, the others lazy. Core Web Vitals if PageSpeed or Search Console data is available. |
+
+By type:
+
+- **Home:** who, what and where in the first sentence, matching the business name used everywhere else.
+- **Product or service:** its own URL, with price or "call for price", unit, use, and what it's best and not suited for.
+- **Location or service area:** one page per staffed location with address, hours and phone. Don't mass-produce city
+  pages that differ only by name.
+- **About:** real people, history and credentials. It feeds author and organization trust.
+- **Forms, checkout, login:** title, H1 and description still matter for the entry page. Word count doesn't.
+
+## Structured data (AEO)
+
+Mark up only what is visible on the page, with JSON-LD. Google says no special markup is needed for its AI features, so
+the case for schema is rich results and unambiguous facts, not "AI ranking".
+
+| Page | Types |
+|---|---|
+| Sitewide or home | The most specific `LocalBusiness` subtype (or `Organization`) with name, url, logo, phone, address, hours, `sameAs`; `WebSite` |
+| Location | `LocalBusiness` per staffed location, with its own address and hours |
+| Product | `Product` + `Offer` (price, currency, availability; `UnitPriceSpecification` for per-yard or per-hour prices) |
+| Service | `Service` with `provider` and `areaServed` |
+| Article | `BlogPosting` with headline, image, dates and a real author |
+| Deeper pages | `BreadcrumbList` |
+| FAQ | `FAQPage` is valid but has no rich result: Google dropped it on May 7, 2026. Low priority, no harm in keeping it. |
+
+Never add ratings or reviews that aren't real, visible and allowed by Google's review rules.
 
 ## Per post
 
@@ -21,7 +64,10 @@ Search Console impressions and clicks.
 | Contact details | No hard-coded phone numbers or emails; use the site-options helpers or shortcode. |
 | Voice | Keep the owner's voice and client stories. Fix errors; don't rewrite for style unless asked. |
 
-## Accuracy (YMYL: money, legal, health, safety)
+## Accuracy (AEO; strictest for money, legal, health, safety)
+
+"Safety" turns up on ordinary sites too: playground surfacing, chemicals near food or children, electrical work,
+ladders. Check the claim against the responsible body (CPSC, EPA, an extension service, the code itself) and cite it.
 
 Google and AI engines weigh accuracy and author expertise heavily on these topics. Flag, don't fix, anything that depends
 on law, tax rules, rates, ages, limits or costs:
@@ -31,6 +77,11 @@ on law, tax rules, rates, ages, limits or costs:
 - The same fact stated differently in different posts (percentages, counts, years in practice, thresholds). Build the
   list from `checks.json` → `claims`, then read around each.
 - Claims with no source ("less than 5% of cases go to court").
+- Absolute claims the site itself disproves ("most affordable" next to a cheaper item, "all locally sourced" next to an
+  out-of-state supplier).
+- Expired offers, "coming soon" and "we're moving" notices with no date.
+- The business name, address, phone, hours, delivery times and limits, compared across pages, schema, config and the Google
+  Business Profile.
 - Pasted third-party articles (duplicate content and copyright).
 - Stale guest posts with outside contacts.
 - Tone risks: criticizing named or identifiable professionals, unflattering wording about clients, gendered generalizations.
@@ -45,14 +96,37 @@ Ask the user which version to standardize on and frame it as a saying.
 - **Categories:** one real category per post, with a description. No Uncategorized.
 - **Tags:** few or none. Archives noindexed. No near-duplicates or empty tags.
 - **Redirects:** retired or renamed URLs return one 301 hop to the right target.
-- **llms.txt:** lists the service, about, contact and case-study pages, not just the newest posts.
-- **robots.txt:** blocking AI *training* crawlers (GPTBot, ClaudeBot, CCBot, Google-Extended, Applebot-Extended, …) is a
+- **Hosts:** http and the other of www/non-www return one 301 to the canonical host, with a valid certificate on both.
+- **llms.txt:** optional and low priority. Google's guide says such files "neither harm nor help" visibility in Search. If
+  an SEO plugin generates one, it should list the service, about and contact pages, not just the newest posts. Never
+  report a missing one as a problem.
+- **Search Console:** Google's AI features need the page indexed, eligible for a snippet, and the site "included in Search
+  generative AI features in Search Console". Ask the user to check that setting; it can't be seen from outside.
+- **Google Business Profile:** for local businesses, the biggest single lever outside the site. Ask whether it's claimed
+  and matches the site.
+- **robots.txt (AEO):** blocking AI *training* crawlers (GPTBot, ClaudeBot, CCBot, Google-Extended, Applebot-Extended, …) is a
   business choice. Blocking *search-time* bots (OAI-SearchBot, ChatGPT-User, PerplexityBot, Claude-SearchBot,
-  Googlebot, Bingbot) removes the site from AI answers. Google-Extended also covers Gemini app grounding.
+  Googlebot, Bingbot) removes the site from AI answers. User-triggered fetchers (ChatGPT-User, Perplexity-User)
+  may ignore robots.txt. A CDN or firewall can block bots that robots.txt allows; `--bot-ua` tests for it. Google-Extended also covers Gemini app grounding.
 - **Sitemap:** no drafts, no 404s, all live posts.
 
-## Answer-engine readiness
+## Answer-engine readiness (AEO)
 
-AI answers lift a short self-contained passage from the opening or from under a question heading, then check the source
-is credible and agrees with itself. So: answer-first openings, question H2s, consistent facts across posts, a verifiable
-author, and a short Q&A section on pillar posts (FAQ rich results are limited, but the format still gets extracted).
+AI answers lift a short self-contained passage, then check that the source is credible and agrees with itself. What
+helps is mostly good SEO and good writing:
+
+- The page can be fetched and its text is in the HTML. Most AI crawlers don't run JavaScript.
+- The first sentence or two under a heading answer it, with the specifics (numbers, units, place), and make sense if
+  quoted alone.
+- Headings are phrased the way people ask, where that reads naturally.
+- Facts agree across the site, schema and Business Profile.
+- Something a competitor couldn't copy: first-hand experience, real prices, local detail, original photos.
+- A verifiable author or business behind it.
+
+Don't recommend chopping pages into fragments, AI-only rewrites, special AI schema or many near-identical pages for
+question variations. Google's AI guide says none of these are needed and warns against the last.
+
+Sources to re-check if this file is more than about six months old (last verified December 2026):
+`developers.google.com/search/docs/fundamentals/ai-optimization-guide`, `developers.google.com/search/updates`,
+`developers.openai.com/api/docs/bots`, `support.claude.com/en/articles/8896518`,
+`docs.perplexity.ai/docs/resources/perplexity-crawlers`.

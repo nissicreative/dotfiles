@@ -1,6 +1,6 @@
 <?php
-// wp-seo-audit export. Send everything after line 1 (the PHP open tag) to bricks/execute-php.
-// Prints base64(gzcompress(JSON)). Decode with scripts/decode.py.
+// seo-audit WordPress export. Send everything after line 1 (the PHP open tag) to bricks/execute-php.
+// Prints base64(gzcompress(JSON)). Decode with scripts/wordpress/decode.py.
 // Set $POST_TYPE / $STATUS below if auditing something other than published posts.
 $POST_TYPE = 'post';
 $STATUS = 'publish';
